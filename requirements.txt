@@ -1,0 +1,15 @@
+open_clip_torch
+torch
+torchvision
+torchaudio
+faiss-cpu
+Pillow
+opencv-python
+ImageHash
+numpy
+pandas
+openpyxl
+rich
+typer
+loguru
+toml

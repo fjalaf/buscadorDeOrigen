@@ -1,6 +1,0 @@
-from path import Path\nimport os\nimport logging\nfrom typing import Dict, Any\n
-
-class ConfigurationService:\n    def __init__(self, settings: Dict[str, Any]):\n        self.settings = settings\n
-    def validate_settings(self) -> None:\n        required_keys = ['ORIGINAL_FOLDER', 'SCRAPER_FOLDER', 'OUTPUT_FOLDER', 'CACHE_FOLDER', 'SIMILARITY_THRESHOLD', 'PHASH_THRESHOLD', 'USE_MPS', 'MAX_WORKERS', 'LOG_LEVEL']\n        for key in required_keys:\n            if key not in self.settings:\n                raise ValueError(f'Missing configuration setting: {key}')\n
-        for folder in [self.settings['ORIGINAL_FOLDER'], self.settings['SCRAPER_FOLDER'], self.settings['OUTPUT_FOLDER'], self.settings['CACHE_FOLDER']]:\n            if not os.path.exists(folder):\n                raise FileNotFoundError(f'Missing directory: {folder}')\n            if not os.access(folder, os.R_OK):\n                raise PermissionError(f'Permission denied for reading directory: {folder}')\n
-        if self.settings['USE_MPS'] and not torch.backends.mps.is_available():\n            logging.warning('MPS is not available. Falling back to CPU.')\n
