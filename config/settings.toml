@@ -1,7 +1,7 @@
-ORIGINAL_FOLDER = ""
-SCRAPER_FOLDER = "/Users/franjalaf/Documents/ARTA/Scripting/scraper-compraensanjuan"
-OUTPUT_FOLDER = ""
-CACHE_FOLDER = ""
+ORIGINAL_FOLDER = "/Users/ariadnaordan/Downloads/staff"
+SCRAPER_FOLDER = "/Users/ariadnaordan/Script-Suri/scriptsuri/scraper-compraensanjuan"
+OUTPUT_FOLDER = "/Users/ariadnaordan/Documents/buscadorDeFotosOriginales/buscadorDeOrigen/Output"
+CACHE_FOLDER = "/Users/ariadnaordan/Documents/buscadorDeFotosOriginales/buscadorDeOrigen/Cache"
 SIMILARITY_THRESHOLD = 0.9
 PHASH_THRESHOLD = 10
 USE_MPS = true
