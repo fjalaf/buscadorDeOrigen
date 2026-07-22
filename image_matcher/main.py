@@ -99,7 +99,7 @@ def main():
         
         # Phase 6: Vector Search & Matching
         console.print("[cyan]Building FAISS Index and searching for matches...[/cyan]")
-        matching_service = MatchingService(logger_service, settings)
+        matching_service = MatchingService(logger_service, quality_service, settings)
         matches = matching_service.build_and_search(original_images, clean_scraper_images)
         
         console.print(f"[bold green]Matching Phase Complete![/bold green]")

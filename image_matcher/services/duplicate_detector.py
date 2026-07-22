@@ -91,6 +91,12 @@ class DuplicateDetectorService:
             
             for dup in discarded_images:
                 target_path = target_dir / dup.path.name
+
+                # Avoid silently overwriting an existing file, e.g. when two different scraper
+                # subfolders share the same leaf folder name and a same-named discarded image.
+                if target_path.exists():
+                    target_path = target_dir / f"{dup.path.stem}_{dup.size_bytes}{dup.path.suffix}"
+
                 try:
                     # Move the file
                     shutil.move(str(dup.path), str(target_path))

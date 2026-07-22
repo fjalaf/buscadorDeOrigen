@@ -4,6 +4,7 @@ OUTPUT_FOLDER = "/Users/ariadnaordan/Documents/buscadorDeFotosOriginales/buscado
 CACHE_FOLDER = "/Users/ariadnaordan/Documents/buscadorDeFotosOriginales/buscadorDeOrigen/Cache"
 SIMILARITY_THRESHOLD = 0.9
 PHASH_THRESHOLD = 10
+QUALITY_TIEBREAK_EPSILON = 0.02
 USE_MPS = true
 MAX_WORKERS = 4
 LOG_LEVEL = "INFO"
