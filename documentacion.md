@@ -587,3 +587,44 @@ Fase	Módulo	Entregable
 8	Reportes	Excel, CSV, JSON y logs completos
 9	Optimización	Paralelización, uso de MPS, profiling y ajustes de rendimiento
 10	QA	Pruebas integrales, validación sobre datasets reales y documentación final
+
+⸻
+
+## Progreso y Ejecución Paso a Paso (Historial de Desarrollo)
+
+A continuación se detalla el progreso paso a paso de lo que se ha ido construyendo en cada etapa, cumpliendo con la especificación original de arriba:
+
+### Fase 1: Base del proyecto
+*   **Estructura Base:** Se establecieron los directorios fundamentales: `image_matcher/` (con subdirectorios core, models, services, reports, utils), además de las carpetas globales `config/`, `logs/`, `output/` y `cache/`.
+*   **Configuración:** Se creó el archivo `config/settings.toml` para centralizar los parámetros globales como rutas, thresholds, el booleano `USE_MPS`, niveles de loggeo y cantidad de hilos (`MAX_WORKERS`).
+*   **Módulo de Configuración:** Se desarrolló `image_matcher/config.py` para levantar dinámicamente los datos del TOML, junto con `services/configuration_service.py` encargado de realizar las validaciones de lectura, permisos y creación segura de los directorios de salida.
+*   **Logger:** Se integró la biblioteca Loguru en `image_matcher/logger.py` para mostrar outputs limpios y estructurados en la consola de la CLI y almacenarlos permanentemente en `logs/execution.log`.
+*   **CLI y Orquestación:** Se estructuró un entrypoint `image_matcher/cli.py` basado en Typer y el script principal en `image_matcher/main.py`.
+
+### Fase 2: Explorador de imágenes
+*   **Modelo de Datos:** Se modeló la clase base en `models/image_metadata.py` mediante una dataclass para contener la ruta absoluta, nombre original, extensión, resolución (ancho, alto), tamaño de archivo en bytes, etc.
+*   **Exploración Confiable:** Se desarrolló la clase `ImageExplorer` en `services/image_explorer.py` para iterar recursivamente sobre los directorios proporcionados (Originales y Scraper), ignorando activamente archivos de sistema (`.DS_Store`, thumbs), abriendo la imagen mediante Pillow para confirmar que sea un archivo de imagen válido no corrupto y extrayendo los metadatos necesarios.
+
+### Fase 3: Inteligencia Artificial (Embeddings y Hashing)
+*   **Motor Base (AI Engine):** Se programó `core/ai_engine.py` para instanciar y cachear el modelo pre-entrenado de OpenCLIP en memoria de video. Detecta de forma nativa la arquitectura M4 de Apple Silicon cargando MPS (`torch.backends.mps.is_available()`) de lo contrario realiza un fallback a CPU.
+*   **Procesamiento y Extracción:** El `EmbeddingService` (`services/embedding_service.py`) ejecuta un proceso dual: pasa la imagen transformada por OpenCLIP para su embedding semántico y la pasa por ImageHash para calcular su vector perceptual (pHash). Los tensores vectoriales son automáticamente normalizados para posterior uso.
+*   **Persistencia Temporal (Caché):** Se implementó `CacheService` en `services/cache_service.py` para serializar los embeddings computados con `pickle`. Esto previene el costo de recálculos de redes neuronales ante múltiples ejecuciones en el mismo set de datos.
+
+### Fase 4: Calidad y Duplicados
+*   **Quality Score:** En `services/quality_service.py`, se diseñó una fórmula algorítmica para puntear cada imagen tomando su resolución efectiva, tamaño en disco y métrica de nitidez (mediante el cálculo de la varianza del operador Laplaciano aplicado a escala de grises con OpenCV).
+*   **Detección:** En `services/duplicate_detector.py`, el script analiza únicamente la carpeta del Scraper. Ejecuta una agrupación inicial por distancias de `pHash` y un cruce secundario con distancia coseno de OpenCLIP. Al encontrar colisiones (duplicados), usa el *Quality Score* para dictaminar qué variante conservar y procede a registrar y transferir las peores imágenes a la subcarpeta de `output/duplicados/`.
+
+### Fase 5 y 6: Motor de Búsqueda Vectorial (FAISS) y Matching
+*   **Índice FAISS:** Mediante el `MatchingService` (`services/matching_service.py`), se construye e inicializa un índice L2 (`IndexFlatL2`) en RAM utilizando exclusivamente la matriz de vectores de las imágenes Originales procesadas.
+*   **Asociación:** El flujo iterativo realiza un query `Top-1` en FAISS por cada imagen curada del Scraper. El motor compara la distancia y, si pasa satisfactoriamente el umbral de confianza definido (`SIMILARITY_THRESHOLD`), se considera una coincidencia válida ("Found"). El output se estandarizó estructurando las respuestas en `models/match_result.py`.
+
+### Fase 7: Exportación de Archivos Originales
+*   **Organización y Transferencia:** Se programó el `ExportService` (`services/export_service.py`). Tras un *match* positivo, clona la imagen original dictada y la vuelca en el árbol de directorios de `/output`. Respetando estrictamente la definición, conserva su formato y extensión original, pero adopta el "nombre" y la "ruta subyacente" exacta que poseía su equivalente dentro de la carpeta del scraper (creando recursivamente las carpetas anidadas requeridas en `/output`).
+
+### Fase 8: Reportes y Resultados Finales
+*   **Generación de Informes Multi-formato:** Se configuró el `ReportService` (`reports/report_service.py`) capaz de ingerir las listas procesadas y emitir reportes operacionales desglosados en: Coincidencias validadas, Archivos Duplicados manejados, Archivos sin coincidencia y un resumen final ejecutivo. Genera archivos portables `.xlsx` (OpenPyXL), `.csv` (Pandas) y `.json` conteniendo el detalle exhaustivo del proceso.
+
+### Fase 9 y 10: Pruebas y Consolidación
+*   Se unificaron todos los servicios dentro de un pipeline central en el script principal.
+*   Se acoplaron barras de progreso detalladas (mediante `rich`) para la UX durante los procesos de cálculo pesado (cargas de embeddings y guardado del caché).
+*   El código final asienta todas las reglas arquitectónicas (Docstrings formato Google, tipado de Python con Type Hints y manejo unificado de Logger).
